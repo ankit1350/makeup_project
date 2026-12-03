@@ -1,22 +1,23 @@
 import os
 from pathlib import Path
+from django.core.exceptions import ImproperlyConfigured
 from django.contrib.messages import constants as messages
 
 # Base directory
 BASE_DIR = Path(__file__).resolve().parent.parent
 
-# Use secret key from environment for production
-SECRET_KEY = os.environ.get("SECRET_KEY", "django-insecure-6cu3c36apvd_=g35dr15y-@c91^2!vd6cfh0ef!8c6-5_#iuse")
+# Use secret key from environment
+SECRET_KEY = os.environ.get("SECRET_KEY")
+if not SECRET_KEY:
+    raise ImproperlyConfigured(
+        "Set the SECRET_KEY environment variable before starting Django."
+    )
 
 # Use environment variable for debug mode
 DEBUG = os.environ.get("DEBUG", "True") == "True"
 
-
-
 ALLOWED_HOSTS = ['localhost','127.0.0.1']
 
-
-DEBUG = True
 # Installed apps
 INSTALLED_APPS = [
     

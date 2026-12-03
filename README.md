@@ -50,12 +50,48 @@ python -m venv venv
 source venv/bin/activate     # On Linux/Mac
 venv\Scripts\activate        # On Windows
 
-# Install dependencies
-pip install -r requirements.txt
+# Install pinned dependencies
+pip install -r requirements.lock
+
+# Configure local environment (copy .env.example to .env, replace the key,
+# then export its values)
+cp .env.example .env
+python -c 'from django.core.management.utils import get_random_secret_key; print(get_random_secret_key())'
+set -a
+. ./.env
+set +a
 
 # Run migrations
 python manage.py migrate
 
 # Start the development server
 python manage.py runserver
+```
+
+On Windows PowerShell, set the values from `.env` in the current terminal before
+running Django; `.env` is a template and is not loaded automatically. Never use
+the example value as a production secret.
+
+## Project layout
+
+- `makeup_project/` contains Django project configuration and root URL routing.
+- `portfolio/` contains the portfolio pages, contact model, templates, and tests.
+- `staticfiles/` contains collected static assets, including Django admin assets.
+- `db.sqlite3` is the local SQLite database; Django migrations create its schema.
+
+The site uses SQLite by default and does not require an external service for local
+development or tests.
+
+## Tests
+
+Run the Django test suite and system checks with:
+
+```bash
+python manage.py check
+python manage.py test
+```
+
+`requirements.txt` lists the direct dependencies. Install the fully pinned
+`requirements.lock` for repeatable local, CI, and Render builds. Regenerate it
+after updating dependencies with `pip-compile --output-file=requirements.lock requirements.txt`.
 
